@@ -7,26 +7,33 @@ using Webapp.Controllers.Models;
 [ApiController]
 public class MateriasController : ControllerBase
 {
-    private readonly MyDbContext _context;
-    public MateriasController(MyDbContext context)
+    private readonly webapp.Models.MyDbContext _context;
+
+    public MateriasController(webapp.Models.MyDbContext context)
     {
         _context = context;
     }
-
     // GET: api/Materia
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Materia>>> GetMateria()
     {
-        return await _context.Materia.ToListAsync();
+        return await _context.Materias.ToListAsync();
     }
     // GET: api/Materia/buscar
     [HttpGet("buscar")]
     public async Task<ActionResult<IEnumerable<Materia>>> BuscarMateria([FromQuery] MateriaBusquedaParametros parametros)
     {
-        var consulta = _context.Materia.AsQueryable();
+        var consulta = _context.Materias.AsQueryable();
         if (!string.IsNullOrEmpty(parametros.buscar))
         {
             consulta = consulta.Where(Materia => Materia.nombre.Contains(parametros.buscar));
+        }
+       
+        if (!string.IsNullOrEmpty(parametros.buscar) && consulta.Count() <= 0)
+        {
+            consulta = _context.Materias.AsQueryable();
+            // consulta = consulta.Where(Materia => materia.codigo== int.Parse(parametros.buscar));
+            consulta = consulta.Where(Materia => materia.codigo.ToString().Contains(parametros.buscar) ); 
         }
         return await consulta.ToListAsync();
     }
@@ -35,7 +42,7 @@ public class MateriasController : ControllerBase
     [HttpGet("{idmateria}")]
     public async Task<ActionResult<Materia>> GetMateria(int idmateria)
     {
-        var materia = await _context.Materia.FindAsync(idmateria);
+        var materia = await _context.Materias.FindAsync(idmateria);
 
         if (materia == null)
         {
@@ -81,7 +88,7 @@ public class MateriasController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Materia>> PostMateria(Materia materia)
     {
-        _context.Materia.Add(materia);
+        _context.Materias.Add(materia);
         await _context.SaveChangesAsync();
 
         return CreatedAtAction("GetMateria", new { idmateria = materia.idMateria }, materia);
@@ -91,13 +98,13 @@ public class MateriasController : ControllerBase
     [HttpDelete("{idmateria}")]
     public async Task<IActionResult> DeleteMateria(int? idmateria)
     {
-        var materia = await _context.Materia.FindAsync(idmateria);
+        var materia = await _context.Materias.FindAsync(idmateria);
         if (materia == null)
         {
             return NotFound();
         }
 
-        _context.Materia.Remove(materia);
+        _context.Materias.Remove(materia);
         await _context.SaveChangesAsync();
 
         return NoContent();
@@ -105,6 +112,6 @@ public class MateriasController : ControllerBase
 
     private bool MateriaExists(int? idmateria)
     {
-        return _context.Materia.Any(e => e.idMateria == idmateria);
+        return _context.Materias.Any(e => e.idMateria == idmateria);
     }
 }
