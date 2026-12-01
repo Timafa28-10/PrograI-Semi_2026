@@ -33,7 +33,7 @@ public class MateriasController : ControllerBase
         {
             consulta = _context.Materias.AsQueryable();
             // consulta = consulta.Where(Materia => materia.codigo== int.Parse(parametros.buscar));
-            consulta = consulta.Where(Materia => materia.codigo.ToString().Contains(parametros.buscar) ); 
+            consulta = consulta.Where(Materia => Materia.codigo.ToString().Contains(parametros.buscar) ); 
         }
         return await consulta.ToListAsync();
     }
