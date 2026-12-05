@@ -2,6 +2,6 @@
 {
     public class AlumnoBusquedaParametros
     {
-        public string? buscar {  get; set; }
+        public string? buscar { get; set; }
     }
 }

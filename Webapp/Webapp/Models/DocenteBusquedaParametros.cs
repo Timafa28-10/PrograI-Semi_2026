@@ -1,6 +1,6 @@
 ﻿namespace webapp.Models
 {
-    public class DocenteBusquedaParametros 
+    public class DocenteBusquedaParametros
     {
         public string? buscar { get; set; }
     }

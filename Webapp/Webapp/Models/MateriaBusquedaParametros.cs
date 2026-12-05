@@ -2,6 +2,6 @@
 {
     public class MateriaBusquedaParametros
     {
-        public string ? buscar {  get; set; }
+        public string? buscar { get; set; }
     }
 }

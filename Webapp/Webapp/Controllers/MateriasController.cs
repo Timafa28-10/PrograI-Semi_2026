@@ -1,39 +1,39 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using webapp.Models;
-using Webapp.Controllers.Models;
-
+using webapp.Models;
 [Route("api/[controller]")]
 [ApiController]
 public class MateriasController : ControllerBase
 {
-    private readonly webapp.Models.MyDbContext _context;
-
-    public MateriasController(webapp.Models.MyDbContext context)
+    private readonly MyDbContext _context;
+    public MateriasController(MyDbContext context)
     {
         _context = context;
     }
+
     // GET: api/Materia
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Materia>>> GetMateria()
     {
         return await _context.Materias.ToListAsync();
     }
+
     // GET: api/Materia/buscar
     [HttpGet("buscar")]
-    public async Task<ActionResult<IEnumerable<Materia>>> BuscarMateria([FromQuery] MateriaBusquedaParametros parametros)
+    public async Task<ActionResult<IEnumerable<Materia>>> BuscarMateria([FromQuery]
+        MateriaBusquedaParametros parametros)
     {
         var consulta = _context.Materias.AsQueryable();
         if (!string.IsNullOrEmpty(parametros.buscar))
         {
-            consulta = consulta.Where(Materia => Materia.nombre.Contains(parametros.buscar));
+            consulta = consulta.Where(materia => materia.nombre.Contains(parametros.buscar));
         }
-       
         if (!string.IsNullOrEmpty(parametros.buscar) && consulta.Count() <= 0)
         {
             consulta = _context.Materias.AsQueryable();
-            // consulta = consulta.Where(Materia => materia.codigo== int.Parse(parametros.buscar));
-            consulta = consulta.Where(Materia => Materia.codigo.ToString().Contains(parametros.buscar) ); 
+            //consulta = consulta.Where(materia => materia.codigo==int.Parse(parametros.buscar));
+            consulta = consulta.Where(materia => materia.codigo.ToString().Contains(parametros.buscar));
         }
         return await consulta.ToListAsync();
     }
@@ -80,7 +80,7 @@ public class MateriasController : ControllerBase
             }
         }
 
-        return NoContent();
+        return CreatedAtAction("GetMateria", new { idmateria = materia.idMateria }, materia);
     }
 
     // POST: api/Materia

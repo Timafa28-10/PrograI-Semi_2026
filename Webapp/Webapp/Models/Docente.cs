@@ -1,7 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
+
 namespace webapp.Models
 {
-    public class Docente 
+    public class Docente
     {
         [Key]
         public int idDocente { get; set; }

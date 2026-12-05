@@ -6,8 +6,8 @@ using webapp.Models;
 [ApiController]
 public class DocentesController : ControllerBase
 {
-    private readonly webapp.Models.MyDbContext _context;
-    public DocentesController(webapp.Models.MyDbContext context)
+    private readonly MyDbContext _context;
+    public DocentesController(MyDbContext context)
     {
         _context = context;
     }
@@ -24,13 +24,13 @@ public class DocentesController : ControllerBase
     public async Task<ActionResult<IEnumerable<Docente>>> BuscarDocente([FromQuery] DocenteBusquedaParametros parametros)
     {
         var consulta = _context.Docentes.AsQueryable();
-        if (!string.IsNullOrEmpty(parametros.buscar)) 
+        if (!string.IsNullOrEmpty(parametros.buscar))
         {
             consulta = consulta.Where(docente => docente.nombre.Contains(parametros.buscar));
         }
         if (!string.IsNullOrEmpty(parametros.buscar) && consulta.Count() <= 0)
         {
-            consulta = _context.Docentes.AsQueryable();
+            consulta = _context.Docentes.AsQueryable(); 
             consulta = consulta.Where(docente => docente.codigo.Contains(parametros.buscar));
         }
         return await consulta.ToListAsync();
@@ -77,7 +77,8 @@ public class DocentesController : ControllerBase
                 throw;
             }
         }
-        return CreatedAtAction("GetDocente", new { iddocente = docente.idDocente }, docente); 
+
+        return CreatedAtAction("GetDocente", new { iddocente = docente.idDocente }, docente);
     }
 
     // POST: api/Docente
