@@ -1,0 +1,99 @@
+﻿<form id="frmMatricula">
+    <div class="card theme-secondary" style="min-width:700px;">
+        <div class="card-header">
+            <div class="d-flex">
+                Administracion de Matriculas
+
+                <div class="ms-auto">
+                    <button data-form="matricula" type="button" class="btn-close" aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row p-1">
+                <div class="col-3 col-md-2">ALUMNO</div>
+                <div class="col-9 col-md-8">
+                    <input type="text" class="form-control" id="txtAlumnoMatricula" name="txtAlumnoMatricula"
+                           list="lstAlumnosMatricula" placeholder="Escriba el nombre o codigo del alumno" autocomplete="off" />
+                    <datalist id="lstAlumnosMatricula"></datalist>
+                </div>
+            </div>
+            <div class="row p-1">
+                <div class="col-3 col-md-2">PERIODO</div>
+                <div class="col-9 col-md-6">
+                    <input type="text" class="form-control" id="txtPeriodoMatricula" name="txtPeriodoMatricula"
+                           list="lstPeriodosMatricula" placeholder="Escriba el periodo" autocomplete="off" />
+                    <datalist id="lstPeriodosMatricula"></datalist>
+                </div>
+            </div>
+            <div class="row p-1">
+                <div class="col-3 col-md-2">FECHA</div>
+                <div class="col-9 col-md-4">
+                    <input type="date" class="form-control" id="txtFechaMatricula" name="txtFechaMatricula" />
+                </div>
+            </div>
+        </div>
+        <div class="card-footer fg-2">
+            <div class="col-12 text-center">
+                <input type="submit" class="btn btn-outline-primary" value="Guardar" />
+                <input type="reset" class="btn btn-outline-warnig" value="Nuevo" />
+                <input onclick="abrirVentana('busqueda_matricula')" type="button" class="btn btn-outline-success" value="Buscar" />
+            </div>
+        </div>
+    </div>
+</form>
+<script>
+var accionMatricula = 'nuevo',
+        idMatricula = 0,
+        listaAlumnosMatricula = [],
+        listaPeriodosMatricula = [];
+frmMatricula.addEventListener('submit', e => {
+        e.preventDefault();
+        guardarMatricula();
+});
+frmMatricula.addEventListener('reset', e => {
+        e.preventDefault();
+        nuevoMatricula();
+});
+function textoAlumnoMatricula(a) {
+        return `${(a.codigo || '').trim()} - ${(a.nombre || '').trim()}`;
+}
+async function cargarListasMatricula() {
+        listaAlumnosMatricula = await (await fetch('/api/Alumnos/buscar?buscar=')).json();
+        lstAlumnosMatricula.innerHTML = listaAlumnosMatricula.map(a =>
+            `<option value="${textoAlumnoMatricula(a)}"></option>`).join('');
+        listaPeriodosMatricula = await (await fetch('/api/Periodos')).json();
+        lstPeriodosMatricula.innerHTML = listaPeriodosMatricula.map(p =>
+            `<option value="${(p.periodo || '').trim()}"></option>`).join('');
+}
+async function obtenerIdPeriodoMatricula() {
+        let texto = txtPeriodoMatricula.value.trim();
+        if (texto == '') return 0;
+        let existente = listaPeriodosMatricula.find(p =>
+            (p.periodo || '').trim().toLowerCase() == texto.toLowerCase());
+        if (existente) return existente.idPeriodo;
+        // Si no existe, se crea el periodo nuevo
+        const respuesta = await fetch('/api/Periodos', {
+            method: 'POST',
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                periodo: texto,
+                fecha: new Date().toISOString().substring(0, 10),
+                matriculas: []
+            })
+        });
+        if (!respuesta.ok) return 0;
+        const nuevo = await respuesta.json();
+        listaPeriodosMatricula.push(nuevo);
+        return nuevo.idPeriodo;
+}
+async function guardarMatricula() {
+        let textoAlumno = txtAlumnoMatricula.value.trim().toLowerCase(),
+            alumno = listaAlumnosMatricula.find(a => textoAlumnoMatricula(a).toLowerCase() == textoAlumno)
+                  || listaAlumnosMatricula.find(a => (a.nombre || '').trim().toLowerCase() == textoAlumno);
+        if (!alumno) {
+            alert('Escriba un alumno y elijalo de la lista que aparece');
+            return;
+        }
+        let idPeriodo = await obtenerIdPeriodoMatricula();
+        if (idPeriodo
