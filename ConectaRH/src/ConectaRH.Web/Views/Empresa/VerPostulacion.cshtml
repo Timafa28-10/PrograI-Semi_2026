@@ -1,0 +1,122 @@
+@* Revisión de una postulación: perfil del candidato (contacto, formación, experiencia), CV y cambio de estado *@
+@model Postulacion
+@{
+    Layout = "_LayoutNavy";
+    ViewData["Title"] = "Revisar candidato";
+    ViewData["Activo"] = "postulaciones";
+    var c = Model.Candidato;
+    int? idOferta = (int?)ViewBag.IdOferta;
+    string? fEstado = ViewBag.Estado;
+    bool tieneCv = (bool)ViewBag.TieneCv;
+    string F(DateTime? d) => d.HasValue ? d.Value.ToString("dd/MM/yyyy") : "—";
+    string Periodo(DateTime? ini, DateTime? fin) => F(ini) + " – " + (fin.HasValue ? F(fin) : "Actualidad");
+    string Dato(string? s) => string.IsNullOrWhiteSpace(s) ? "—" : s;
+    var af = Afinidad.Calcular(c, Model.Oferta);
+}
+<a class="nv-link" asp-action="Postulaciones" asp-route-idOferta="@idOferta" asp-route-q="@ViewBag.Q" asp-route-estado="@fEstado"><i class="bi bi-arrow-left"></i> Volver a postulaciones</a>
+
+<div class="nv-card">
+    <article class="nv-post">
+        <header>
+            <div>
+                <strong>@c.NombreCompleto</strong>
+                <small>Oferta: <a class="nv-link" asp-controller="Ofertas" asp-action="Detalle" asp-route-id="@Model.IdOferta">@Model.Oferta.Titulo</a></small>
+                <small>Postulado el @Model.FechaPostulacion.ToString("dd/MM/yyyy HH:mm")</small>
+            </div>
+            <span class="nv-estado e-@Model.Estado.Replace(" ", "-").Replace("ó", "o")">@Model.Estado</span>
+        </header>
+        <footer>
+            @if (tieneCv)
+            {
+                <a class="nv-btn nv-btn-sm" asp-action="DescargarCv" asp-route-id="@Model.IdPostulacion" asp-route-verPerfil="true"><i class="bi bi-download"></i> Descargar CV</a>
+            }
+            else
+            {
+                <span class="nv-muted">CV no disponible</span>
+            }
+        </footer>
+    </article>
+</div>
+
+@if (af.Calculable)
+{
+    <div class="nv-card">
+        <h2 class="nv-h2">Afinidad con la oferta: <span class="nv-afinidad af-@(af.Porcentaje >= 67 ? "alta" : af.Porcentaje >= 34 ? "media" : "baja")">@af.Porcentaje %</span></h2>
+        <div class="nv-meter"><span style="width:@(af.Porcentaje)%"></span></div>
+        <p class="nv-post-line"><b>Requisitos que cubre:</b> @(af.Coincidencias.Any() ? string.Join(", ", af.Coincidencias.Take(15)) : "ninguno detectado")</p>
+        <p class="nv-post-line"><b>Requisitos sin evidencia en el perfil:</b> @(af.Faltantes.Any() ? string.Join(", ", af.Faltantes.Take(15)) : "ninguno")</p>
+        <p class="nv-muted">Estimación automática por palabras clave del perfil; úsala como apoyo, no como decisión.</p>
+    </div>
+}
+
+<div class="nv-card">
+    <h2 class="nv-h2">Datos de contacto</h2>
+    <p class="nv-post-line"><b>Correo:</b> @c.Usuario.Correo</p>
+    <p class="nv-post-line"><b>Teléfono:</b> @Dato(c.Telefono)</p>
+    <p class="nv-post-line"><b>Ubicación:</b> @Dato(c.Direccion)</p>
+    <p class="nv-post-line"><b>Fecha de nacimiento:</b> @F(c.FechaNacimiento)</p>
+    <p class="nv-post-line"><b>Resumen profesional:</b> @Dato(c.ResumenProfesional)</p>
+</div>
+
+<div class="nv-card">
+    <h2 class="nv-h2">Formación académica</h2>
+    @if (c.Formaciones.Any())
+    {
+        <table class="nv-table">
+            <thead><tr><th>Nivel o título</th><th>Institución</th><th>Periodo</th></tr></thead>
+            <tbody>
+            @foreach (var f in c.Formaciones.OrderByDescending(x => x.FechaInicio))
+            {
+                <tr><td>@f.NivelAcademico</td><td>@f.Institucion</td><td>@Periodo(f.FechaInicio, f.FechaFin)</td></tr>
+            }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="nv-muted">El candidato no ha registrado formación académica.</p>
+    }
+</div>
+
+<div class="nv-card">
+    <h2 class="nv-h2">Experiencia laboral</h2>
+    @if (c.Experiencias.Any())
+    {
+        <table class="nv-table">
+            <thead><tr><th>Puesto</th><th>Empresa</th><th>Periodo</th><th>Funciones</th></tr></thead>
+            <tbody>
+            @foreach (var x in c.Experiencias.OrderByDescending(e => e.FechaInicio))
+            {
+                <tr><td>@x.Puesto</td><td>@x.EmpresaAnterior</td><td>@Periodo(x.FechaInicio, x.FechaFin)</td><td>@Dato(x.Descripcion)</td></tr>
+            }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="nv-muted">El candidato no ha registrado experiencia laboral.</p>
+    }
+</div>
+
+<div class="nv-card">
+    <h2 class="nv-h2">Revisión de la postulación</h2>
+    @if (!string.IsNullOrWhiteSpace(Model.Observacion))
+    {
+        <p class="nv-post-line"><b>Observación / mensaje:</b> @Model.Observacion</p>
+    }
+    <form asp-action="RevisarPostulacion" method="post" class="nv-inline">
+        <input type="hidden" name="id" value="@Model.IdPostulacion" />
+        <input type="hidden" name="idOferta" value="@idOferta" />
+        <input type="hidden" name="q" value="@ViewBag.Q" />
+        <input type="hidden" name="filtroEstado" value="@fEstado" />
+        <input type="hidden" name="volver" value="detalle" />
+        <select name="estado">
+            @foreach (var e in EstadosPostulacion.Todos.Where(x => Model.Estado == EstadosPostulacion.Pendiente || x != EstadosPostulacion.Pendiente))
+            {
+                <option value="@e" selected="@(e == Model.Estado)">@e</option>
+            }
+        </select>
+        <input name="observacion" maxlength="500" placeholder="Observación (opcional)" />
+        <button type="submit" class="nv-btn nv-btn-sm">Guardar</button>
+    </form>
+</div>

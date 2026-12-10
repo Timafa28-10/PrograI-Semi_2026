@@ -1,0 +1,19 @@
+@model FormacionModel
+@{
+    Layout = "_LayoutPerfil";
+    ViewData["Title"] = "Editar formación";
+    ViewData["Activo"] = "perfil";
+}
+<h1 class="pf-title">Editar formación académica</h1>
+<section class="pf-card pf-body">
+    <form method="post" asp-action="EditarFormacion" asp-route-id="@ViewData["Id"]" class="pf-form" data-fechas="formacion" data-nacimiento="@ViewData["Nacimiento"]">
+        <label>Nivel académico o título<input name="NivelAcademico" value="@Model.NivelAcademico" maxlength="100" required /></label>
+        <label>Institución<input name="Institucion" value="@Model.Institucion" maxlength="150" required /></label>
+        <label>Fecha de inicio<input name="FechaInicio" type="date" value="@(Model.FechaInicio?.ToString("yyyy-MM-dd"))" /></label>
+        <label>Fecha de fin<input name="FechaFin" type="date" value="@(Model.FechaFin?.ToString("yyyy-MM-dd"))" /></label>
+        <div class="pf-actions">
+            <button class="pf-edit solid" type="submit">Guardar cambios</button>
+            <a class="pf-edit" asp-action="Perfil" asp-route-tab="formacion">Cancelar</a>
+        </div>
+    </form>
+</section>

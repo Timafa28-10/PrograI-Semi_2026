@@ -1,0 +1,29 @@
+@model RolModel
+@{
+    Layout = "_LayoutAdmin";
+    bool editando = ViewBag.IdRol != null;
+    bool esBase = ViewBag.EsBase == true;
+    ViewData["Titulo"] = editando ? "Editar rol" : "Crear rol";
+    ViewData["Icono"] = "bi-shield-lock-fill";
+    ViewData["Activo"] = "usuarios";
+    ViewData["Variante"] = "b";
+}
+<section class="adm-panel">
+    <h2>@(editando ? "Editar rol" : "Crear rol")</h2>
+    <form method="post" asp-action="@(editando ? "EditarRol" : "CrearRol")" asp-route-id="@(editando ? (int?)ViewBag.IdRol : null)" class="adm-form">
+        <label>Nombre del rol
+            <input name="NombreRol" value="@Model.NombreRol" maxlength="30" required readonly="@esBase" />
+        </label>
+        @if (esBase)
+        {
+            <p class="adm-sublink">Es un rol del sistema: su nombre no se puede cambiar, pero sí su descripción.</p>
+        }
+        <label>Descripción de permisos
+            <textarea name="DescripcionPermisos" rows="4" maxlength="500" required>@Model.DescripcionPermisos</textarea>
+        </label>
+        <div class="adm-form-actions">
+            <button class="adm-btn" type="submit">@(editando ? "Guardar cambios" : "Crear rol")</button>
+            <a asp-action="Roles">Cancelar</a>
+        </div>
+    </form>
+</section>

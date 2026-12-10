@@ -1,0 +1,80 @@
+@model ResumenReportes
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Titulo"] = "Reportes";
+    ViewData["Icono"] = "bi-bar-chart-fill";
+    ViewData["Activo"] = "reportes";
+    ViewData["Variante"] = "b";
+    DateTime? desde = ViewBag.Desde;
+    DateTime? hasta = ViewBag.Hasta;
+    string? seleccionado = ViewBag.Reporte;
+    var tabla = ViewBag.Tabla as ReporteTabla;
+}
+<section class="adm-panel">
+    <h2>Reportes</h2>
+    <form method="get" class="adm-searchrow">
+        <input type="hidden" name="reporte" value="@seleccionado" />
+        <label class="adm-search"><i class="bi bi-calendar-event"></i> Desde <input type="date" name="desde" value="@(desde?.ToString("yyyy-MM-dd"))" onchange="this.form.submit()" /></label>
+        <label class="adm-search"><i class="bi bi-calendar-event"></i> Hasta <input type="date" name="hasta" value="@(hasta?.ToString("yyyy-MM-dd"))" onchange="this.form.submit()" /></label>
+    </form>
+    @if (desde.HasValue || hasta.HasValue)
+    {
+        <p class="adm-sublink"><a asp-action="Reportes" asp-route-reporte="@seleccionado"><i class="bi bi-x-circle"></i> Limpiar fechas</a></p>
+    }
+
+    <div class="adm-tiles">
+        <div class="adm-tile static"><strong>@Model.TotalUsuarios</strong><span>Usuarios</span></div>
+        <div class="adm-tile static"><strong>@Model.Candidatos</strong><span>Candidatos</span></div>
+        <div class="adm-tile static"><strong>@Model.Empresas</strong><span>Empresas</span></div>
+        <div class="adm-tile static"><strong>@Model.OfertasPublicadas</strong><span>Ofertas publicadas</span></div>
+        <div class="adm-tile static"><strong>@Model.Postulaciones</strong><span>Postulaciones</span></div>
+        <div class="adm-tile static"><strong>@Model.PostulacionesAceptadas</strong><span>Aceptadas</span></div>
+    </div>
+
+    <h3 class="rep-sub">Básicos</h3>
+    <div class="rep-grid">
+        @foreach (var r in ReportesService.Catalogo.Where(x => !x.Avanzado))
+        {
+            <a class="rep-card @(seleccionado == r.Clave ? "active" : "")" asp-action="Reportes" asp-route-reporte="@r.Clave" asp-route-desde="@(desde?.ToString("yyyy-MM-dd"))" asp-route-hasta="@(hasta?.ToString("yyyy-MM-dd"))">
+                <strong>@r.Titulo</strong><small>@r.Descripcion</small>
+            </a>
+        }
+    </div>
+    <h3 class="rep-sub">Avanzados</h3>
+    <div class="rep-grid">
+        @foreach (var r in ReportesService.Catalogo.Where(x => x.Avanzado))
+        {
+            <a class="rep-card @(seleccionado == r.Clave ? "active" : "")" asp-action="Reportes" asp-route-reporte="@r.Clave" asp-route-desde="@(desde?.ToString("yyyy-MM-dd"))" asp-route-hasta="@(hasta?.ToString("yyyy-MM-dd"))">
+                <strong>@r.Titulo</strong><small>@r.Descripcion</small>
+            </a>
+        }
+    </div>
+
+    @if (tabla != null)
+    {
+        <div class="rep-head">
+            <h3>@tabla.Info.Titulo</h3>
+            <a class="adm-btn" asp-action="ExportarReporte" asp-route-reporte="@tabla.Info.Clave" asp-route-desde="@(desde?.ToString("yyyy-MM-dd"))" asp-route-hasta="@(hasta?.ToString("yyyy-MM-dd"))"><i class="bi bi-download"></i> Exportar CSV</a>
+        </div>
+        <p class="adm-sublink">@tabla.Info.Descripcion</p>
+        <div class="rep-scroll">
+            <table class="adm-table">
+                <thead><tr>@foreach (var c in tabla.Columnas) { <th>@c</th> }</tr></thead>
+                <tbody>
+                @foreach (var fila in tabla.Filas)
+                {
+                    <tr>@foreach (var celda in fila) { <td>@celda</td> }</tr>
+                }
+                @if (!tabla.Filas.Any())
+                {
+                    <tr><td colspan="@tabla.Columnas.Count" class="adm-empty">No hay datos para este reporte con los filtros actuales.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="adm-sublink">Elige un reporte para ver su detalle y exportarlo.</p>
+    }
+</section>

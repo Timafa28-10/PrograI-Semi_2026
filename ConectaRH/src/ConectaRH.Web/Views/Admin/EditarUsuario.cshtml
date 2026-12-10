@@ -1,0 +1,21 @@
+@model UsuarioEdicionModel
+@{
+    Layout = "_LayoutAdmin";
+    ViewData["Titulo"] = "Editar usuario";
+    ViewData["Icono"] = "bi-person-gear";
+    ViewData["Activo"] = "usuarios";
+    ViewData["Variante"] = "b";
+    int idUsuario = (int)ViewBag.IdUsuario;
+}
+<section class="adm-panel">
+    <h2>Editar usuario</h2>
+    <form method="post" asp-action="EditarUsuario" asp-route-id="@idUsuario" class="adm-form">
+        <label>Nombre<input name="NombreUsuario" value="@Model.NombreUsuario" maxlength="100" required /></label>
+        <label>Correo electrónico<input name="Correo" type="email" value="@Model.Correo" maxlength="150" required /></label>
+        <label>Nueva contraseña (opcional, mínimo 8 caracteres)<input name="NuevaContrasena" type="password" minlength="8" autocomplete="new-password" /></label>
+        <div class="adm-form-actions">
+            <button class="adm-btn" type="submit">Guardar cambios</button>
+            <a asp-action="PerfilUsuario" asp-route-id="@idUsuario">Cancelar</a>
+        </div>
+    </form>
+</section>

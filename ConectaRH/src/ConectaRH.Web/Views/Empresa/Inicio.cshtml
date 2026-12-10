@@ -1,0 +1,83 @@
+@model List<OfertaEmpleo>
+@{
+    Layout = "_LayoutNavy";
+    ViewData["Title"] = "Inicio";
+    ViewData["Activo"] = "inicio";
+    var empresa = (Empresa)ViewBag.Empresa;
+    string? fEstado = ViewBag.Estado;
+    bool filtrado = !string.IsNullOrWhiteSpace((string?)ViewBag.Q) || !string.IsNullOrWhiteSpace(fEstado);
+}
+<div class="nv-card">
+    <h2 class="nv-h2">Bienvenida, @empresa.NombreEmpresa</h2>
+    <p class="nv-muted">Publica ofertas de empleo y revisa a las personas que se postulan.</p>
+    <a class="nv-btn" asp-action="PublicarOferta">Publicar oferta</a>
+</div>
+
+<div class="nv-card">
+    <h2 class="nv-h2">Mis ofertas</h2>
+    @if (Model.Any() || filtrado)
+    {
+        <form method="get" class="nv-search">
+            <i class="bi bi-search"></i>
+            <input name="q" value="@ViewBag.Q" placeholder="Buscar por título o ubicación..." />
+            <select name="estado" onchange="this.form.submit()">
+                <option value="">Todos los estados</option>
+                @foreach (var e in EstadosOferta.Todos)
+                {
+                    <option value="@e" selected="@(fEstado == e)">@e</option>
+                }
+            </select>
+            <button type="submit" class="nv-btn">Buscar</button>
+            @if (filtrado)
+            {
+                <a class="nv-btn nv-btn-sm" asp-action="Inicio">Limpiar</a>
+            }
+        </form>
+    }
+    @if (Model.Any())
+    {
+        <table class="nv-table">
+            <thead><tr><th>Título</th><th>Publicada</th><th>Cierre</th><th>Estado</th><th>Postulaciones</th><th>Cambiar estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td><a asp-controller="Ofertas" asp-action="Detalle" asp-route-id="@o.IdOferta">@o.Titulo</a></td>
+                    <td>@o.FechaPublicacion.ToString("dd/MM/yyyy")</td>
+                    <td>@(o.FechaCierre?.ToString("dd/MM/yyyy") ?? "—")</td>
+                    <td><span class="nv-estado e-@o.Estado">@o.Estado</span></td>
+                    <td><a asp-action="Postulaciones" asp-route-idOferta="@o.IdOferta">@o.Postulaciones.Count</a></td>
+                    <td>
+                        <form asp-action="CambiarEstadoOferta" method="post" class="nv-inline">
+                            <input type="hidden" name="id" value="@o.IdOferta" />
+                            <input type="hidden" name="q" value="@ViewBag.Q" />
+                            <input type="hidden" name="filtroEstado" value="@fEstado" />
+                            <select name="estado" onchange="this.form.submit()">
+                                @foreach (var e in EstadosOferta.Todos)
+                                {
+                                    <option value="@e" selected="@(e == o.Estado)">@e</option>
+                                }
+                            </select>
+                        </form>
+                    </td>
+                    <td class="nv-acciones">
+                        <a class="nv-btn nv-btn-sm" asp-action="EditarOferta" asp-route-id="@o.IdOferta" title="Editar"><i class="bi bi-pencil-square"></i></a>
+                        <form asp-action="EliminarOferta" asp-route-id="@o.IdOferta" method="post" class="nv-inline"
+                              onsubmit="return confirm('¿Eliminar esta oferta y todas sus postulaciones? Esta acción no se puede deshacer.')">
+                            <button type="submit" class="nv-btn nv-btn-sm nv-btn-danger" title="Eliminar"><i class="bi bi-trash3"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+    else if (filtrado)
+    {
+        <p class="nv-muted">No se encontraron ofertas.</p>
+    }
+    else
+    {
+        <p class="nv-muted">Aún no has publicado ofertas.</p>
+    }
+</div>
